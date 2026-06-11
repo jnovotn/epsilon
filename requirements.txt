@@ -1,0 +1,10 @@
+# Install with: pip install -r requirements.txt && pip install --no-deps cedar-solve==0.5.1
+# (cedar-solve pins numpy<2 / Pillow<9; it works fine with the modern versions
+#  below — app/solver.py contains the one-line np.math compatibility shim.)
+fastapi>=0.110
+uvicorn[standard]>=0.29
+numpy>=1.26
+scipy>=1.11
+Pillow>=10
+python-multipart>=0.0.9
+pytest>=8
