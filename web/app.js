@@ -251,6 +251,44 @@ function drawDsos(dsos, k, lw, fs) {
   }
 }
 
+/* ---------------------------------------------------------- export actions */
+
+$('copy-coords-btn').addEventListener('click', () => {
+  if (!solution || !solution.solved) return;
+  const o = solution.orientation;
+  const text =
+    `RA:  ${o.ra_hms}  (${o.ra.toFixed(6)}°)\n` +
+    `Dec: ${o.dec_dms}  (${o.dec.toFixed(6)}°)\n` +
+    `Roll: ${o.roll.toFixed(3)}°\n` +
+    `FOV: ${o.fov.toFixed(3)}° (horizontal)`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = $('copy-coords-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = 'Copy coords'; }, 1800);
+  });
+});
+
+$('download-img-btn').addEventListener('click', () => {
+  if (!canvas) return;
+  canvas.toBlob(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'epsilon-solved.png';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }, 'image/png');
+});
+
+$('download-json-btn').addEventListener('click', () => {
+  if (!solution) return;
+  const blob = new Blob([JSON.stringify(solution, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'epsilon-solve.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
 function drawCompass(a, lw, fs) {
   const cx = canvas.width - 60 * lw, cy = 60 * lw, L = 38 * lw;
   ctx.lineWidth = lw * 1.5;
