@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epsilon — Starfield Plate Solver</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ε&nbsp;Epsilon</h1>
+  <p class="tag">starfield plate solver — upload a photo of the night sky, get the camera orientation and the stars in it</p>
+</header>
+
+<main>
+  <section id="left">
+    <div id="dropzone" tabindex="0">
+      <div id="dz-inner">
+        <p class="dz-big">Drop a starfield image here</p>
+        <p class="dz-small">click to browse, or paste an image (Ctrl/Cmd-V) anywhere on the page</p>
+        <p class="dz-small dim">JPEG / PNG / TIFF · best results with wide-field shots (~15–75° field of view)</p>
+        <div id="examples">
+          <span class="dim">or try an example:</span>
+          <button class="example" data-src="examples/orion.png">Orion</button>
+          <button class="example" data-src="examples/big-dipper.png">Big Dipper</button>
+          <button class="example" data-src="examples/crux-carina.png">Crux–Carina</button>
+        </div>
+      </div>
+      <input type="file" id="file-input" accept="image/*" hidden>
+    </div>
+
+    <div id="viewer" hidden>
+      <canvas id="canvas"></canvas>
+      <div id="layers">
+        <label><input type="checkbox" id="ly-grid" checked> RA/Dec grid</label>
+        <label><input type="checkbox" id="ly-matched" checked> matched stars</label>
+        <label><input type="checkbox" id="ly-names" checked> star names</label>
+        <label><input type="checkbox" id="ly-dsos" checked> deep-sky objects</label>
+        <label><input type="checkbox" id="ly-detected"> all detections</label>
+        <label><input type="checkbox" id="ly-compass" checked> N/E compass</label>
+        <button id="reset-btn">↩ new image</button>
+      </div>
+    </div>
+  </section>
+
+  <aside id="right">
+    <div class="panel" id="controls">
+      <h2>Solve settings</h2>
+      <label class="row">field-of-view hint (°, optional)
+        <input type="number" id="fov-hint" min="1" max="90" step="0.5" placeholder="auto">
+      </label>
+      <label class="row">FOV hint tolerance (°)
+        <input type="number" id="fov-err" min="0.1" max="30" step="0.5" placeholder="—">
+      </label>
+      <button id="solve-btn" disabled>Solve</button>
+      <div id="status" hidden></div>
+    </div>
+
+    <div class="panel" id="result" hidden>
+      <h2>Camera orientation <span id="const-badge"></span></h2>
+      <table class="orient">
+        <tr><th>Right ascension</th><td id="r-ra"></td></tr>
+        <tr><th>Declination</th><td id="r-dec"></td></tr>
+        <tr><th>Roll <span class="hint" title="Position angle of celestial north in the image, counter-clockwise from image up">?</span></th><td id="r-roll"></td></tr>
+        <tr><th>Field of view</th><td id="r-fov"></td></tr>
+      </table>
+
+      <h2>Uncertainty (1σ)</h2>
+      <table class="sigma">
+        <tr><th>Pointing</th><td id="u-point"></td></tr>
+        <tr><th>σ RA / σ Dec</th><td id="u-radec"></td></tr>
+        <tr><th>σ roll</th><td id="u-roll"></td></tr>
+        <tr><th>σ FOV</th><td id="u-fov"></td></tr>
+        <tr><th>Star residual RMS</th><td id="u-rmse"></td></tr>
+        <tr><th>False-match prob.</th><td id="u-prob"></td></tr>
+      </table>
+      <p class="dim small" id="u-note"></p>
+
+      <h2>Identified stars <span class="count" id="star-count"></span></h2>
+      <div class="scroll"><table class="list" id="star-table"></table></div>
+
+      <h2>Deep-sky objects in field <span class="count" id="dso-count"></span></h2>
+      <div class="scroll"><table class="list" id="dso-table"></table></div>
+    </div>
+
+    <div class="panel" id="about">
+      <h2>How it works</h2>
+      <p class="small dim">Star centroids are extracted from the image and matched against
+      geometric hashes of 4-star patterns from the Hipparcos catalog
+      (tetra3 / cedar-solve). The orientation is then refined by least squares
+      over all matched stars, and the 1σ uncertainties come from the
+      covariance of that fit, scaled by the post-fit residuals.</p>
+    </div>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
